@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Examify — Nigeria's #1 CBT Exam Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<link rel="stylesheet" href="style.css">
+<!-- Pages hidden by default; JS controls visibility -->
+<style>
+  #landingPage,#loginPage,#signupPage,#dashboard,#examScreen,#resultPage { display:none; }
+  #loadingScreen { display:flex; }
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="load-inner">
+    <div class="load-brand"><span class="brand-e">E</span><span>xamify</span></div>
+    <div class="load-bar"><div class="load-fill" id="loadFill"></div></div>
+  </div>
+</div>
+
+<!-- LANDING PAGE  -->
+<div id="landingPage" class="page">
+
+  <nav class="nav" id="mainNav">
+    <a class="nav-brand" href="#">Exam<span>ify</span></a>
+    <div class="nav-center">
+      <a href="#features">Features</a>
+      <a href="#subjects">Subjects</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#about">About</a>
+    </div>
+    <div class="nav-end">
+      <button class="btn-ghost" id="navLogin">Sign in</button>
+      <button class="btn-pill" id="navSignup">Get Started Free</button>
+    </div>
+    <button class="nav-hamburger" id="hamburger"><i class="ti ti-menu-2"></i></button>
+  </nav>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <button class="drawer-close" id="drawerClose"><i class="ti ti-x"></i></button>
+    <a href="#features" class="drawer-link" onclick="closeDrawer()">Features</a>
+    <a href="#subjects" class="drawer-link" onclick="closeDrawer()">Subjects</a>
+    <a href="#pricing" class="drawer-link" onclick="closeDrawer()">Pricing</a>
+    <a href="#about" class="drawer-link" onclick="closeDrawer()">About</a>
+    <button class="btn-ghost w-full mt-auto" id="drawerLogin">Sign in</button>
+    <button class="btn-pill w-full" id="drawerSignup">Get Started Free</button>
+  </div>
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+  <section class="hero">
+    <div class="hero-bg">
+      <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1600&q=85&auto=format&fit=crop&sat=-15&con=5" alt="students studying" class="hero-photo">
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-content">
+      <h1 class="hero-h1">Practise Smarter.<br><em>Score Higher.</em></h1>
+      <p class="hero-sub">Prepare for JAMB, WAEC, NECO and Post-UTME with real past-style questions, timed exams, and instant results — across 30+ subjects.</p>
+      <div class="hero-actions">
+        <button class="btn-hero" id="heroSignup">Start for Free <i class="ti ti-arrow-right"></i></button>
+        <button class="btn-hero-out" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">See How It Works</button>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-item"><strong>30+</strong><span>Subjects</span></div>
+        <div class="trust-div"></div>
+        <div class="trust-item"><strong>5,000+</strong><span>Questions</span></div>
+        <div class="trust-div"></div>
+        <div class="trust-item"><strong>Free</strong><span>to Start</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section features-section" id="features">
+    <div class="container">
+      <div class="section-label">What makes us different</div>
+      <h2 class="section-h2">Everything you need to pass.</h2>
+      <div class="features-grid">
+        <div class="feat-card">
+          <div class="feat-img-wrap"><img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=600&q=80&auto=format&fit=crop" alt="timed exam"></div>
+          <div class="feat-body"><div class="feat-icon"><i class="ti ti-clock-bolt"></i></div><h3>Timed CBT Exams</h3><p>Real exam conditions with countdown timers, question navigation, and auto-submit — just like the real thing.</p></div>
+        </div>
+        <div class="feat-card feat-card--dark">
+          <div class="feat-img-wrap"><img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80&auto=format&fit=crop" alt="analytics"></div>
+          <div class="feat-body"><div class="feat-icon"><i class="ti ti-chart-line"></i></div><h3>Instant Performance Analytics</h3><p>See your score breakdown by subject, track your progress over time, and download results as PDF.</p></div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-img-wrap"><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&q=80&auto=format&fit=crop" alt="study materials"></div>
+          <div class="feat-body"><div class="feat-icon"><i class="ti ti-books"></i></div><h3>Study Materials</h3><p>Read full subject notes online for free. Premium users can download PDFs to study offline, anytime.</p></div>
+        </div>
+        <div class="feat-card feat-card--accent">
+          <div class="feat-img-wrap"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&q=80&auto=format&fit=crop" alt="referral"></div>
+          <div class="feat-body"><div class="feat-icon"><i class="ti ti-users"></i></div><h3>Earn While You Learn</h3><p>Invite friends and earn ₦150 per referral. Withdraw to your wallet or use toward your premium subscription.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section subjects-section" id="subjects">
+    <div class="container">
+      <div class="section-label">What you can practice</div>
+      <h2 class="section-h2">30+ subjects. All levels.</h2>
+      <p class="section-sub">From secondary school to university — WAEC, JAMB, NECO, Post-UTME, and degree-level courses.</p>
+      <div class="subj-cloud">
+        <span class="subj-tag">Mathematics</span><span class="subj-tag subj-tag--dark">English Language</span><span class="subj-tag">Physics</span>
+        <span class="subj-tag subj-tag--accent">Chemistry</span><span class="subj-tag">Biology</span><span class="subj-tag subj-tag--dark">Economics</span>
+        <span class="subj-tag">Government</span><span class="subj-tag">Geography</span><span class="subj-tag subj-tag--accent">Literature</span>
+        <span class="subj-tag subj-tag--dark">Accounting</span><span class="subj-tag">Commerce</span><span class="subj-tag">Civic Education</span>
+        <span class="subj-tag subj-tag--accent">Further Mathematics</span><span class="subj-tag subj-tag--dark">Agricultural Science</span>
+        <span class="subj-tag">Computer Science</span><span class="subj-tag">CRS / IRS</span><span class="subj-tag subj-tag--accent">History</span>
+        <span class="subj-tag">French</span><span class="subj-tag subj-tag--dark">Technical Drawing</span><span class="subj-tag">Marketing</span>
+        <span class="subj-tag subj-tag--accent">Entrepreneurship</span><span class="subj-tag">Health Education</span><span class="subj-tag subj-tag--dark">Home Economics</span>
+        <span class="subj-tag">Music</span><span class="subj-tag subj-tag--accent">Financial Accounting</span><span class="subj-tag subj-tag--dark">Basic Technology</span>
+        <span class="subj-tag">Data Processing</span><span class="subj-tag">Hausa</span><span class="subj-tag subj-tag--dark">Igbo</span><span class="subj-tag subj-tag--accent">Yoruba</span>
+      </div>
+      <div class="subj-cta"><button class="btn-pill" id="subjCta">Explore All Subjects <i class="ti ti-arrow-right"></i></button></div>
+    </div>
+  </section>
+
+  <section class="section how-section">
+    <div class="container">
+      <div class="how-grid">
+        <div class="how-image"><img src="https://images.unsplash.com/photo-1610484826967-09c5720778c7?w=800&q=80&auto=format&fit=crop" alt="student on phone"></div>
+        <div class="how-steps">
+          <div class="section-label">3 easy steps</div>
+          <h2 class="section-h2">From signup to exam in under 2 minutes.</h2>
+          <div class="step"><div class="step-num">01</div><div><h4>Create your free account</h4><p>Sign up with just a name, email, and password. No credit card needed to start.</p></div></div>
+          <div class="step"><div class="step-num">02</div><div><h4>Pick your subject & exam</h4><p>Choose from 30+ subjects across secondary and university levels. Read study notes first if you want.</p></div></div>
+          <div class="step"><div class="step-num">03</div><div><h4>Take the exam & see your results</h4><p>Get instant scores, grades, and performance breakdown. Download your result as a PDF.</p></div></div>
+          <button class="btn-pill" id="howCta">Start Now — It's Free</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pricing-section" id="pricing">
+    <div class="container">
+      <div class="section-label">Simple pricing</div>
+      <h2 class="section-h2">Upgrade when you're ready.</h2>
+      <p class="section-sub">Start free forever. Unlock the full experience when it matters most.</p>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-tier">Free</div>
+          <div class="price-amt">₦0 <span>/forever</span></div>
+          <ul class="price-list">
+            <li><i class="ti ti-check"></i> 30+ subject exams</li>
+            <li><i class="ti ti-check"></i> 1 attempt per subject</li>
+            <li><i class="ti ti-check"></i> Instant results</li>
+            <li><i class="ti ti-check"></i> Read study materials online</li>
+            <li class="muted"><i class="ti ti-x"></i> Unlimited retakes</li>
+            <li class="muted"><i class="ti ti-x"></i> Download results PDF</li>
+            <li class="muted"><i class="ti ti-x"></i> Download study notes</li>
+          </ul>
+          <button class="btn-outline-full" id="freeCta">Get Started Free</button>
+        </div>
+        <div class="price-card price-card--pro">
+          <div class="price-badge">Most Popular</div>
+          <div class="price-tier">Pro</div>
+          <div class="price-amt">$5 <span>/month</span></div>
+          <ul class="price-list">
+            <li><i class="ti ti-check"></i> Everything in Free</li>
+            <li><i class="ti ti-check"></i> Unlimited retakes</li>
+            <li><i class="ti ti-check"></i> Download result PDFs</li>
+            <li><i class="ti ti-check"></i> Flashcards & Practice mode</li>
+            <li><i class="ti ti-check"></i> Analytics dashboard</li>
+            <li class="muted"><i class="ti ti-x"></i> Download study notes</li>
+            <li class="muted"><i class="ti ti-x"></i> Priority support</li>
+          </ul>
+          <button class="btn-pill-full" id="proCta">Go Pro</button>
+        </div>
+        <div class="price-card price-card--vip">
+          <div class="price-tier">VIP</div>
+          <div class="price-amt">$20 <span>/month</span></div>
+          <ul class="price-list">
+            <li><i class="ti ti-check"></i> Everything in Pro</li>
+            <li><i class="ti ti-check"></i> Download all study notes</li>
+            <li><i class="ti ti-check"></i> Priority support</li>
+            <li><i class="ti ti-check"></i> Early access to new subjects</li>
+            <li><i class="ti ti-check"></i> Leaderboard visibility</li>
+            <li><i class="ti ti-check"></i> Custom study reminders</li>
+            <li><i class="ti ti-check"></i> Dedicated study advisor</li>
+          </ul>
+          <button class="btn-dark-full" id="vipCta">Go VIP</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section proof-section" id="about">
+    <div class="container">
+      <div class="proof-grid">
+        <div class="proof-text">
+          <div class="section-label">Trusted by students</div>
+          <h2 class="section-h2">Real students. Real results.</h2>
+          <div class="testimonials">
+            <div class="testi">
+              <div class="testi-avatar"><img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=80&q=80&auto=format&fit=crop" alt="Amaka"></div>
+              <div><p>"I used Examify for two weeks before my WAEC and scored A in Chemistry. The practice exams feel exactly like the real thing."</p><strong>Amaka O., Enugu</strong></div>
+            </div>
+            <div class="testi">
+              <div class="testi-avatar"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=80&q=80&auto=format&fit=crop" alt="Tunde"></div>
+              <div><p>"My JAMB score jumped from 180 to 261. Examify's timed practice made the biggest difference. Highly recommend."</p><strong>Tunde A., Lagos</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="proof-image"><img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=700&q=80&auto=format&fit=crop" alt="university campus"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">Exam<span>ify</span><p>Nigeria's #1 CBT practice platform for secondary & university students.</p></div>
+      <div class="footer-links">
+        <div><h5>Platform</h5><a href="#">Subjects</a><a href="#">Pricing</a><a href="#">Features</a></div>
+        <div><h5>Company</h5><a href="#">About</a><a href="#">Blog</a><a href="#">Contact</a></div>
+        <div><h5>Legal</h5><a href="#">Privacy</a><a href="#">Terms</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom container">© 2025 Examify. All rights reserved.</div>
+  </footer>
+
+</div><!-- END LANDING -->
+
+
+<!-- LOGIN PAGE  -->
+<div id="loginPage" class="page auth-page">
+  <div class="auth-split">
+    <div class="auth-image">
+      <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1000&q=85&auto=format&fit=crop&sat=-20" alt="student studying">
+      <div class="auth-image-overlay">
+        <div class="auth-brand-mark">Exam<span>ify</span></div>
+        <div class="auth-image-quote">
+          <p>"Consistent practice is the difference between potential and performance."</p>
+          <div class="auth-quote-stars">★★★★★</div>
+          <div class="auth-quote-attr">— Thousands of Nigerian students trust Examify</div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-form-side">
+      <div class="auth-form-wrap">
+        <a class="auth-back" href="#" id="loginBack"><i class="ti ti-arrow-left"></i> Home</a>
+        <div class="auth-logo-mobile">Exam<span>ify</span></div>
+        <h2>Welcome back</h2>
+        <p class="auth-sub">Sign in to continue your exam preparation.</p>
+
+        <!-- Google login -->
+        <button class="btn-google" id="loginGoogleBtn">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+          Continue with Google
+        </button>
+        <div class="auth-divider"><span>or sign in with email</span></div>
+
+        <div class="form-group">
+          <label>Username or Email</label>
+          <div class="input-wrap"><i class="ti ti-user"></i><input type="text" id="loginUser" placeholder="Enter username or email" autocomplete="username"></div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap"><i class="ti ti-lock"></i><input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password"><button class="eye-btn" id="loginEye" type="button"><i class="ti ti-eye"></i></button></div>
+        </div>
+        <button class="btn-auth" id="loginBtn">Sign In <i class="ti ti-arrow-right"></i></button>
+        <p class="auth-switch">Don't have an account? <a href="#" id="goSignup">Create one free</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== SIGNUP PAGE =================== -->
+<div id="signupPage" class="page auth-page">
+  <div class="auth-split">
+    <div class="auth-image">
+      <img src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1000&q=85&auto=format&fit=crop" alt="students in class">
+      <div class="auth-image-overlay">
+        <div class="auth-brand-mark">Exam<span>ify</span></div>
+        <div class="auth-image-quote">
+          <p>"Every exam you practice today is a question you won't fear tomorrow."</p>
+          <div class="auth-quote-stats">
+            <div><strong>30+</strong><span>Subjects</span></div>
+            <div><strong>5K+</strong><span>Questions</span></div>
+            <div><strong>Free</strong><span>to Start</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-form-side">
+      <div class="auth-form-wrap">
+        <a class="auth-back" href="#" id="signupBack"><i class="ti ti-arrow-left"></i> Home</a>
+        <div class="auth-logo-mobile">Exam<span>ify</span></div>
+
+        <!-- Step 1: Details -->
+        <div id="signupStep1">
+          <h2>Create your account</h2>
+          <p class="auth-sub">Free forever. No credit card needed.</p>
+          <button class="btn-google" id="signupGoogleBtn">
+            <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+            Sign up with Google
+          </button>
+          <div class="auth-divider"><span>or create with email</span></div>
+          <div class="form-group">
+            <label>Username</label>
+            <div class="input-wrap"><i class="ti ti-user"></i><input type="text" id="signupUser" placeholder="Choose a username" autocomplete="username"></div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <div class="input-wrap"><i class="ti ti-mail"></i><input type="email" id="signupEmail" placeholder="your@email.com" autocomplete="email"></div>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <div class="input-wrap"><i class="ti ti-lock"></i><input type="password" id="signupPass" placeholder="Create a password (min 6 chars)" autocomplete="new-password"><button class="eye-btn" id="signupEye" type="button"><i class="ti ti-eye"></i></button></div>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <div class="input-wrap"><i class="ti ti-lock-check"></i><input type="password" id="signupConfirm" placeholder="Repeat password" autocomplete="new-password"></div>
+          </div>
+          <div class="form-group">
+            <label>Referral Code <span class="optional">(optional)</span></label>
+            <div class="input-wrap"><i class="ti ti-gift"></i><input type="text" id="signupRef" placeholder="Enter referral code if you have one"></div>
+          </div>
+          <button class="btn-auth" id="signupBtn">Send Verification Code <i class="ti ti-mail-forward"></i></button>
+          <p class="auth-switch">Already have an account? <a href="#" id="goLogin">Sign in</a></p>
+        </div>
+
+        <!-- Step 2: OTP Verification -->
+        <div id="signupStep2" style="display:none">
+          <div class="otp-icon"><i class="ti ti-mail-check"></i></div>
+          <h2>Verify your email</h2>
+          <p class="auth-sub" id="otpSentTo">A 6-digit code was sent to your email. Enter it below to complete signup.</p>
+          <div class="otp-inputs" id="otpInputs">
+            <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+            <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+            <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+            <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+            <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+            <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+          </div>
+          <button class="btn-auth" id="verifyOtpBtn">Verify & Create Account <i class="ti ti-check"></i></button>
+          <div class="otp-resend">
+            Didn't receive it? <button class="otp-resend-btn" id="resendOtpBtn">Resend code</button>
+            <span id="resendTimer" style="display:none;color:var(--ink-muted);font-size:0.85rem"></span>
+          </div>
+          <button class="otp-back-btn" id="otpBackBtn"><i class="ti ti-arrow-left"></i> Go back</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="dashboard" class="page dash-page">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">Exam<span>ify</span></div>
+    <nav class="sidebar-nav">
+      <div class="snav-section">
+        <div class="snav-label">Main</div>
+        <button class="snav-item active" data-view="overview"><i class="ti ti-layout-dashboard"></i><span>Overview</span></button>
+        <button class="snav-item" data-view="exams"><i class="ti ti-edit"></i><span>Exams</span></button>
+        <button class="snav-item" data-view="courses"><i class="ti ti-books"></i><span>Study Materials</span></button>
+        <button class="snav-item" data-view="results"><i class="ti ti-chart-bar"></i><span>My Results</span></button>
+        <button class="snav-item" data-view="flashcards"><i class="ti ti-cards"></i><span>Flashcards</span></button>
+      </div>
+      <div class="snav-section">
+        <div class="snav-label">More</div>
+        <button class="snav-item" data-view="leaderboard"><i class="ti ti-trophy"></i><span>Leaderboard</span></button>
+        <button class="snav-item" data-view="referral"><i class="ti ti-users-plus"></i><span>Refer & Earn</span></button>
+        <button class="snav-item" data-view="wallet"><i class="ti ti-wallet"></i><span>Wallet</span></button>
+        <button class="snav-item" data-view="settings"><i class="ti ti-settings"></i><span>Settings</span></button>
+      </div>
+      <div class="snav-section" id="adminNavSection" style="display:none">
+        <div class="snav-label">Admin</div>
+        <a class="snav-item snav-item--admin" href="admin.html" target="_blank"><i class="ti ti-shield-check"></i><span>Admin Dashboard</span></a>
+      </div>
+    </nav>
+    <div class="sidebar-upgrade" id="sidebarUpgrade">
+      <div class="sup-icon"><i class="ti ti-bolt"></i></div>
+      <p>Unlock unlimited retakes & PDF downloads</p>
+      <button class="btn-sup" onclick="openUpgradeModal()">Upgrade to Pro</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="dash-main">
+    <header class="topbar">
+      <button class="topbar-menu" id="menuToggle"><i class="ti ti-menu-2"></i></button>
+      <div class="topbar-title" id="topbarTitle">Overview</div>
+      <div class="topbar-right">
+        <button class="topbar-icon-btn" id="themeToggleBtn" onclick="toggleDarkMode()" title="Toggle dark mode"><i class="ti ti-moon" id="themeIcon"></i></button>
+        <button class="notif-btn" id="notifBtn" onclick="toggleNotifPanel()"><i class="ti ti-bell"></i><span class="notif-dot" id="notifDot" style="display:none"></span></button>
+        <div class="notif-panel hidden" id="notifPanel">
+          <div class="notif-panel-header"><span>Notifications</span><button class="notif-clear-btn" onclick="clearNotifications()">Clear all</button></div>
+          <div class="notif-list" id="notifList"><div class="notif-empty"><i class="ti ti-bell-off"></i><p>No notifications yet</p></div></div>
+        </div>
+        <div class="user-chip" id="userChip" onclick="toggleUserMenu()">
+          <div class="user-avatar-sm" id="userAvatarSm"></div>
+          <span id="userNameSm"></span>
+          <i class="ti ti-chevron-down"></i>
+        </div>
+        <div class="user-menu hidden" id="userMenu">
+          <div class="um-header">
+            <div class="um-avatar" id="umAvatar"></div>
+            <div><div id="umName"></div><div class="um-email" id="umEmail"></div></div>
+          </div>
+          <div class="um-plan" id="umPlan"><i class="ti ti-bolt"></i> Free Plan</div>
+          <button class="um-item" onclick="switchView('settings');toggleUserMenu()"><i class="ti ti-user"></i> Profile & Settings</button>
+          <button class="um-item" onclick="openUpgradeModal();toggleUserMenu()"><i class="ti ti-crown"></i> Upgrade Plan</button>
+          <div class="um-divider"></div>
+          <button class="um-item um-logout" id="logoutBtn"><i class="ti ti-logout"></i> Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="dash-content" id="dashContent">
+
+      <!-- OVERVIEW -->
+      <div class="view active" id="view-overview">
+        <div class="view-header">
+          <div><h2 class="view-title" id="greetingTitle">Good morning!</h2><p class="view-sub" id="greetingSub">Ready to practice today?</p></div>
+          <button class="btn-pill-sm" onclick="switchView('exams')"><i class="ti ti-edit"></i> Start Exam</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-icon stat-icon--green"><i class="ti ti-edit"></i></div><div class="stat-info"><div class="stat-num" id="statExamsTaken">0</div><div class="stat-label">Exams Taken</div></div></div>
+          <div class="stat-card"><div class="stat-icon stat-icon--blue"><i class="ti ti-chart-dots"></i></div><div class="stat-info"><div class="stat-num" id="statAvgScore">0%</div><div class="stat-label">Average Score</div></div></div>
+          <div class="stat-card"><div class="stat-icon stat-icon--gold"><i class="ti ti-award"></i></div><div class="stat-info"><div class="stat-num" id="statBestGrade">—</div><div class="stat-label">Best Grade</div></div></div>
+          <div class="stat-card" style="cursor:pointer" onclick="switchView('wallet')"><div class="stat-icon stat-icon--green"><i class="ti ti-wallet"></i></div><div class="stat-info"><div class="stat-num" id="walletBalanceAlt">₦0.00</div><div class="stat-label">Wallet Balance</div></div></div>
+        </div>
+        <div class="mid-row">
+          <div class="dash-card mid-card--wide">
+            <div class="card-hd"><div><h3 class="card-title">Recent Results</h3><p class="card-sub">Your latest exam attempts</p></div><button class="btn-text" onclick="switchView('results')">View All <i class="ti ti-arrow-right"></i></button></div>
+            <div id="recentResultsList"><div class="empty-state"><i class="ti ti-file-off"></i><p>No exams taken yet. Start an exam to see your results here.</p></div></div>
+          </div>
+          <div class="dash-card"><h3 class="card-title">Subject Progress</h3><p class="card-sub">Average score per subject</p><div class="prog-list" id="progressList"></div></div>
+        </div>
+        <div class="bot-row">
+          <div class="dash-card"><h3 class="card-title">Quick Start</h3><p class="card-sub">Jump straight in</p><div class="quick-subjects" id="quickSubjects"></div></div>
+          <div class="dash-card timer-dash-card">
+            <h3 class="card-title">Study Timer</h3><p class="card-sub">Track your session</p>
+            <div class="timer-face" id="studyTimer">00:00:00</div>
+            <div class="timer-track-wrap"><div class="timer-track"><div class="timer-fill" id="studyTimerBar" style="width:100%"></div></div></div>
+            <div class="timer-btns">
+              <button class="tbtn tbtn-play" id="studyPlayBtn" onclick="toggleStudyTimer()"><i class="ti ti-player-play"></i></button>
+              <button class="tbtn tbtn-stop" onclick="resetStudyTimer()"><i class="ti ti-player-stop"></i></button>
+            </div>
+            <div class="timer-presets">
+              <button onclick="setStudyTimer(25)">25 min</button>
+              <button onclick="setStudyTimer(45)">45 min</button>
+              <button onclick="setStudyTimer(60)">1 hr</button>
+            </div>
+          </div>
+          <div class="dash-card">
+            <h3 class="card-title">Upcoming</h3><p class="card-sub">Study reminders</p>
+            <div class="reminder-list">
+              <div class="reminder-item"><div class="ri-bar" style="background:var(--green)"></div><div><div class="ri-title">Mathematics Practice</div><div class="ri-time"><i class="ti ti-clock"></i> Today · 4:00 PM</div></div></div>
+              <div class="reminder-item"><div class="ri-bar" style="background:#f59e0b"></div><div><div class="ri-title">English CBT</div><div class="ri-time"><i class="ti ti-clock"></i> Tomorrow · 10:00 AM</div></div></div>
+              <div class="reminder-item"><div class="ri-bar" style="background:#8b5cf6"></div><div><div class="ri-title">Chemistry Full Mock</div><div class="ri-time"><i class="ti ti-clock"></i> Friday · 2:00 PM</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXAMS -->
+      <div class="view" id="view-exams" style="display:none">
+        <div class="view-header"><div><h2 class="view-title">Exams</h2><p class="view-sub">Choose a subject to begin</p></div></div>
+        <div class="exam-filter-bar">
+          <button class="filter-btn active" data-filter="all">All Subjects</button>
+          <button class="filter-btn" data-filter="science">Sciences</button>
+          <button class="filter-btn" data-filter="arts">Arts</button>
+          <button class="filter-btn" data-filter="commercial">Commercial</button>
+          <button class="filter-btn" data-filter="language">Languages</button>
+        </div>
+        <div class="exam-grid" id="examGrid"></div>
+      </div>
+
+      <!-- COURSES -->
+      <div class="view" id="view-courses" style="display:none">
+        <div class="view-header"><div><h2 class="view-title">Study Materials</h2><p class="view-sub">Read before you sit for any exam</p></div></div>
+        <div class="courses-grid" id="coursesGrid"></div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="view" id="view-results" style="display:none">
+        <div class="view-header"><div><h2 class="view-title">My Results</h2><p class="view-sub">All your exam attempts</p></div></div>
+        <div id="allResultsList"><div class="empty-state"><i class="ti ti-file-off"></i><p>No results yet. Take your first exam!</p></div></div>
+      </div>
+
+      <!-- FLASHCARDS -->
+      <div class="view" id="view-flashcards" style="display:none">
+        <div class="view-header"><div><h2 class="view-title">Flashcards</h2><p class="view-sub">Quick-fire revision cards</p></div></div>
+        <div class="flashcard-picker" id="flashcardPicker"></div>
+        <div class="flashcard-area" id="flashcardArea" style="display:none">
+          <div class="fcard-wrap"><div class="fcard" id="flashcard" onclick="flipCard()"><div class="fcard-front" id="fcFront"></div><div class="fcard-back" id="fcBack"></div></div></div>
+          <p class="fcard-hint">Tap card to reveal answer</p>
+          <div class="fcard-controls">
+            <button class="btn-outline" onclick="prevFlash()"><i class="ti ti-arrow-left"></i> Prev</button>
+            <span id="flashProgress">1 / 1</span>
+            <button class="btn-pill-sm" onclick="nextFlash()">Next <i class="ti ti-arrow-right"></i></button>
+          </div>
+          <button class="btn-text mt-1" onclick="closeFcArea()"><i class="ti ti-x"></i> Back to subjects</button>
+        </div>
+      </div>
+
+      <!-- LEADERBOARD -->
+      <div class="view" id="view-leaderboard" style="display:none">
+        <div class="view-header"><div><h2 class="view-title">Leaderboard</h2><p class="view-sub" id="lbTotal">All members ranked by average score</p></div></div>
+        <div class="leaderboard-wrap">
+          <div class="lb-podium" id="lbPodium"></div>
+          <div class="lb-section-label">Full Rankings</div>
+          <div class="lb-table" id="lbTable"></div>
+        </div>
+      </div>
+
+      <!-- REFERRAL -->
+      <div class="view" id="view-referral" style="display:none">
+        <div class="view-header"><div><h2 class="view-title">Refer & Earn</h2><p class="view-sub">Earn ₦500 for every friend you refer</p></div></div>
+        <div class="referral-wrap">
+          <div class="referral-hero-card">
+            <div class="rh-icon"><i class="ti ti-users-plus"></i></div>
+            <h3>Your Referral Link</h3>
+            <p>Share this link and earn <strong>₦500</strong> for each friend who signs up and activates their account.</p>
+            <div class="ref-link-wrap"><input type="text" id="refLinkInput" readonly><button class="btn-pill-sm" onclick="copyRefLink()"><i class="ti ti-copy"></i> Copy</button></div>
+          </div>
+          <div class="referral-stats">
+            <div class="ref-stat"><div class="rs-num" id="refCount">0</div><div class="rs-label">Friends Referred</div></div>
+            <div class="ref-stat"><div class="rs-num" id="refEarned">₦0</div><div class="rs-label">Total Earned</div></div>
+          </div>
+          <div class="dash-card"><h3 class="card-title">Referral History</h3><div id="refHistory"><div class="empty-state"><i class="ti ti-users"></i><p>No referrals yet. Share your link to start earning!</p></div></div></div>
+        </div>
+      </div>
+
+      <!-- WALLET -->
+      <div class="view" id="view-wallet" style="display:none">
+        <div class="view-header"><div><h2 class="view-title">Wallet</h2><p class="view-sub">Your Naira balance &amp; transactions</p></div></div>
+        <div class="wallet-wrap">
+          <div class="wallet-balance-card">
+            <div class="wb-label">Available Balance</div>
+            <div class="wb-amount" id="walletBalance">₦0.00</div>
+            <div class="wb-actions">
+              <button class="btn-pill-sm" onclick="openFundModal()"><i class="ti ti-plus"></i> Fund Wallet</button>
+              <button class="btn-outline-sm" onclick="openWithdrawModal()"><i class="ti ti-arrow-up"></i> Withdraw</button>
+            </div>
+          </div>
+          <div class="dash-card"><h3 class="card-title">Transaction History</h3><div id="walletHistory"><div class="empty-state"><i class="ti ti-receipt"></i><p>No transactions yet. Fund your wallet to get started.</p></div></div></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="view" id="view-settings" style="display:none">
+        <div class="view-header"><div><h2 class="view-title">Profile & Settings</h2><p class="view-sub">Manage your account</p></div></div>
+        <div class="settings-wrap">
+          <div class="settings-card">
+            <h3 class="card-title">Profile</h3>
+            <div class="profile-pic-section">
+              <div class="profile-pic-wrap" id="profilePicWrap">
+                <div class="profile-pic-avatar" id="profilePicAvatar"></div>
+                <button class="profile-pic-btn" onclick="document.getElementById('avatarInput').click()"><i class="ti ti-camera"></i></button>
+                <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+              </div>
+              <div class="profile-pic-info"><div id="profilePicName"></div><div class="profile-pic-sub" id="profilePicPlan"></div></div>
+            </div>
+            <div class="settings-fields">
+              <div class="form-group"><label>Display Name</label><div class="input-wrap"><i class="ti ti-user"></i><input type="text" id="settingsName" placeholder="Your name"></div></div>
+              <div class="form-group"><label>Email</label><div class="input-wrap"><i class="ti ti-mail"></i><input type="email" id="settingsEmail" placeholder="your@email.com"></div></div>
+            </div>
+            <button class="btn-pill-sm" onclick="saveSettings()">Save Changes</button>
+          </div>
+          <div class="settings-card">
+            <h3 class="card-title">Change Password</h3>
+            <div class="settings-fields">
+              <div class="form-group"><label>Current Password</label><div class="input-wrap"><i class="ti ti-lock"></i><input type="password" id="oldPass" placeholder="Current password"></div></div>
+              <div class="form-group"><label>New Password</label><div class="input-wrap"><i class="ti ti-lock"></i><input type="password" id="newPass" placeholder="New password"></div></div>
+            </div>
+            <button class="btn-pill-sm" onclick="changePassword()">Update Password</button>
+          </div>
+          <div class="settings-card">
+            <h3 class="card-title">Subscription Plan</h3>
+            <div class="sub-info" id="subInfo"></div>
+            <button class="btn-pill-sm" onclick="openUpgradeModal()"><i class="ti ti-crown"></i> Manage Subscription</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div><!-- END DASHBOARD -->
+
+<!-- EXAM SCREEN -->
+<div id="examScreen" class="exam-screen">
+  <div class="exam-topbar">
+    <div class="exam-brand">Exam<span>ify</span></div>
+    <div class="exam-center"><span class="exam-subj-label" id="examSubjectLabel">Subject</span><span class="exam-qnum" id="examQCount">Q 1 / 20</span></div>
+    <div class="exam-timer-chip" id="examTimerChip"><i class="ti ti-clock"></i><span id="timer">30:00</span></div>
+  </div>
+  <div class="exam-warn" id="warningMsg"></div>
+  <div class="exam-body">
+    <div class="exam-question-col">
+      <div class="exam-progress-bar"><div class="exam-progress-fill" id="qProgressFill"></div></div>
+      <div class="question-card"><h3 id="questionText">Loading question...</h3><div class="options-list" id="optionsBox"></div></div>
+      <div class="exam-nav-btns">
+        <button class="enb enb-prev" onclick="prevQuestion()"><i class="ti ti-arrow-left"></i> Previous</button>
+        <button class="enb enb-next" onclick="nextQuestion()">Next <i class="ti ti-arrow-right"></i></button>
+        <button class="enb enb-submit" onclick="confirmFinish()"><i class="ti ti-check"></i> Submit</button>
+      </div>
+    </div>
+    <div class="exam-side-panel">
+      <div class="esp-label">Question Navigator</div>
+      <div class="nav-grid" id="navigator"></div>
+      <div class="nav-legend">
+        <div class="nl"><div class="nl-dot nl-answered"></div><span>Answered</span></div>
+        <div class="nl"><div class="nl-dot nl-current"></div><span>Current</span></div>
+        <div class="nl"><div class="nl-dot"></div><span>Unanswered</span></div>
+      </div>
+      <button class="btn-auth" onclick="confirmFinish()" style="width:100%;margin-top:1rem">Submit Exam</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT PAGE -->
+<div id="resultPage" class="result-page">
+  <div class="result-card-outer">
+    <div class="result-card">
+      <div class="result-grade-circle" id="resultGradeCircle"></div>
+      <h2 id="resultTitle">Exam Complete!</h2>
+      <div class="result-stats" id="resultDetails"></div>
+      <div class="result-subject-breakdown" id="resultBreakdown"></div>
+      <div class="result-actions">
+        <button class="btn-pill" onclick="switchView('overview');showScreen('dashboard')"><i class="ti ti-layout-dashboard"></i> Dashboard</button>
+        <button class="btn-outline" id="retakeBtn"><i class="ti ti-refresh"></i> Retake</button>
+        <button class="btn-outline" id="reviewAnswersBtn" onclick="openAnswerReview()"><i class="ti ti-list-check"></i> Review Answers</button>
+        <button class="btn-outline" id="pdfDownloadBtn" onclick="downloadResultPDF()"><i class="ti ti-file-download"></i> Download PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="upgradeModal" style="display:none">
+  <div class="modal modal--upgrade">
+    <button class="modal-close" onclick="closeModal('upgradeModal')"><i class="ti ti-x"></i></button>
+    <h2 class="modal-title">Upgrade Your Plan</h2>
+    <p class="modal-sub">Unlock the full Examify experience</p>
+    <div class="modal-plans">
+      <div class="mplan" onclick="selectPlan('pro')"><div class="mplan-name">Pro</div><div class="mplan-price">$5<span>/mo</span></div><ul><li>Unlimited retakes</li><li>PDF result downloads</li><li>Flashcards & Analytics</li></ul><div class="mplan-select" id="selectPro">Select</div></div>
+      <div class="mplan mplan--active" onclick="selectPlan('max')"><div class="mplan-badge">Best Value</div><div class="mplan-name">Max</div><div class="mplan-price">$10<span>/mo</span></div><ul><li>Everything in Pro</li><li>Download study notes</li><li>Leaderboard + Priority</li></ul><div class="mplan-select" id="selectMax">Selected</div></div>
+      <div class="mplan" onclick="selectPlan('vip')"><div class="mplan-name">VIP</div><div class="mplan-price">$20<span>/mo</span></div><ul><li>Everything in Max</li><li>Dedicated study advisor</li><li>Early access features</li></ul><div class="mplan-select" id="selectVip">Select</div></div>
+    </div>
+    <button class="btn-auth mt-1" id="proceedPayBtn" onclick="proceedToPayment()">Proceed to Payment <i class="ti ti-arrow-right"></i></button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="fundModal" style="display:none">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('fundModal')"><i class="ti ti-x"></i></button>
+    <h2 class="modal-title">Fund Wallet</h2>
+    <p class="modal-sub">Minimum deposit ₦100. Funds reflect instantly after payment.</p>
+    <div class="form-group mt-1">
+      <label>Amount (₦)</label>
+      <div class="input-wrap"><i class="ti ti-currency-naira"></i><input type="number" id="fundAmount" placeholder="e.g. 1000" min="100"></div>
+    </div>
+    <div class="fund-quick-amounts">
+      <button class="fund-quick-btn" onclick="document.getElementById('fundAmount').value=500">₦500</button>
+      <button class="fund-quick-btn" onclick="document.getElementById('fundAmount').value=1000">₦1,000</button>
+      <button class="fund-quick-btn" onclick="document.getElementById('fundAmount').value=2000">₦2,000</button>
+      <button class="fund-quick-btn" onclick="document.getElementById('fundAmount').value=5000">₦5,000</button>
+    </div>
+    <button class="btn-auth mt-1" onclick="processFund()">Pay with Paystack <i class="ti ti-arrow-right"></i></button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="withdrawModal" style="display:none">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('withdrawModal')"><i class="ti ti-x"></i></button>
+    <h2 class="modal-title">Withdraw Funds</h2>
+    <p class="modal-sub">Minimum withdrawal: ₦500. Requests are reviewed within 24–48 hours.</p>
+    <div class="form-group mt-1">
+      <label>Amount (₦)</label>
+      <div class="input-wrap"><i class="ti ti-currency-naira"></i><input type="number" id="withdrawAmount" placeholder="e.g. 1000" min="500"></div>
+    </div>
+    <div class="form-group">
+      <label>Bank Name</label>
+      <div class="input-wrap"><i class="ti ti-building-bank"></i>
+        <select id="withdrawBankName" style="flex:1;border:none;background:none;font-family:inherit;font-size:0.9rem;color:var(--ink);outline:none;padding:0.1rem 0">
+          <option value="">— Select your bank —</option>
+          <option>Access Bank</option><option>Citibank</option><option>Ecobank</option>
+          <option>Fidelity Bank</option><option>First Bank of Nigeria</option>
+          <option>First City Monument Bank (FCMB)</option><option>Globus Bank</option>
+          <option>Guaranty Trust Bank (GTBank)</option><option>Heritage Bank</option>
+          <option>Jaiz Bank</option><option>Keystone Bank</option><option>Kuda Bank</option>
+          <option>Moniepoint</option><option>Opay</option><option>Palmpay</option>
+          <option>Polaris Bank</option><option>Providus Bank</option><option>Stanbic IBTC</option>
+          <option>Standard Chartered</option><option>Sterling Bank</option>
+          <option>Suntrust Bank</option><option>Union Bank</option>
+          <option>United Bank for Africa (UBA)</option><option>Unity Bank</option>
+          <option>Wema Bank</option><option>Zenith Bank</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Account Number</label>
+      <div class="input-wrap"><i class="ti ti-credit-card"></i><input type="text" id="withdrawAcctNum" placeholder="10-digit account number" maxlength="10" pattern="[0-9]{10}"></div>
+    </div>
+    <div class="form-group">
+      <label>Account Name</label>
+      <div class="input-wrap"><i class="ti ti-user-check"></i><input type="text" id="withdrawAcctName" placeholder="Full name on account"></div>
+    </div>
+    <div class="form-group">
+      <label>Phone Number <span class="optional">(optional)</span></label>
+      <div class="input-wrap"><i class="ti ti-phone"></i><input type="tel" id="withdrawPhone" placeholder="e.g. 08012345678"></div>
+    </div>
+    <button class="btn-auth mt-1" onclick="processWithdraw()">Submit Withdrawal Request <i class="ti ti-arrow-right"></i></button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal" style="display:none">
+  <div class="modal modal--sm">
+    <h2 class="modal-title">Submit Exam?</h2>
+    <p class="modal-sub" id="confirmMsg">Are you sure you want to submit?</p>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeModal('confirmModal')">Continue Exam</button>
+      <button class="btn-auth" onclick="finishExam()">Yes, Submit</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="retakeModal" style="display:none">
+  <div class="modal modal--sm">
+    <div class="modal-icon modal-icon--warn"><i class="ti ti-lock"></i></div>
+    <h2 class="modal-title">Upgrade to Retake</h2>
+    <p class="modal-sub">You've already taken this exam. Upgrade to Pro or higher to unlock unlimited retakes.</p>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeModal('retakeModal')">Cancel</button>
+      <button class="btn-auth" onclick="closeModal('retakeModal');openUpgradeModal()"><i class="ti ti-crown"></i> Upgrade Now</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="answerReviewModal" style="display:none">
+  <div class="modal modal--review">
+    <button class="modal-close" onclick="closeModal('answerReviewModal')"><i class="ti ti-x"></i></button>
+    <h2 class="modal-title">Answer Review</h2>
+    <p class="modal-sub" id="reviewSubLabel"></p>
+    <div class="review-list" id="reviewList"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap">
+  <div class="toast" id="toast"><i class="ti ti-info-circle" id="toastIcon"></i><span id="toastMsg">Message</span></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

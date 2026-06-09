@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examify Admin Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #0f0f0d;
+  --surface: #1a1a18;
+  --surface2: #242422;
+  --border: #2e2e2c;
+  --ink: #f0ede8;
+  --ink-soft: #b8b4ae;
+  --ink-muted: #7a7672;
+  --green: #34d36b;
+  --green-dim: #1a3d24;
+  --red: #f87171;
+  --amber: #fbbf24;
+  --blue: #60a5fa;
+  --radius: 10px;
+  --font: 'Segoe UI', system-ui, sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font); background:var(--bg); color:var(--ink); min-height:100vh; }
+
+/* Auth gate */
+#authGate { display:flex; align-items:center; justify-content:center; min-height:100vh; }
+.auth-box { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:2.5rem; width:100%; max-width:380px; text-align:center; }
+.auth-logo { font-size:1.5rem; font-weight:800; color:var(--green); letter-spacing:-0.03em; margin-bottom:0.25rem; }
+.auth-logo span { color:var(--ink); }
+.auth-sub { font-size:0.85rem; color:var(--ink-muted); margin-bottom:2rem; }
+.auth-box input { width:100%; padding:0.85rem 1rem; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--ink); font-size:0.95rem; margin-bottom:1rem; outline:none; font-family:var(--font); }
+.auth-box input:focus { border-color:var(--green); }
+.auth-box button { width:100%; padding:0.9rem; background:var(--green); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:700; cursor:pointer; }
+.auth-box button:hover { background:#2bc45f; }
+.auth-err { color:var(--red); font-size:0.85rem; margin-top:0.5rem; display:none; }
+
+/* Main layout */
+#adminApp { display:none; min-height:100vh; }
+.admin-layout { display:flex; min-height:100vh; }
+
+/* Sidebar */
+.admin-sidebar { width:220px; background:var(--surface); border-right:1px solid var(--border); padding:1.5rem 0; display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100; }
+.admin-logo { font-size:1.2rem; font-weight:800; color:var(--green); padding:0 1.25rem 1.5rem; border-bottom:1px solid var(--border); margin-bottom:1rem; }
+.admin-logo span { color:var(--ink); }
+.admin-logo small { display:block; font-size:0.7rem; color:var(--ink-muted); font-weight:400; margin-top:2px; }
+.a-nav-item { display:flex; align-items:center; gap:0.6rem; padding:0.65rem 1.25rem; color:var(--ink-muted); font-size:0.88rem; cursor:pointer; border-radius:0; transition:all 0.15s; border-left:3px solid transparent; }
+.a-nav-item:hover { background:var(--surface2); color:var(--ink-soft); }
+.a-nav-item.active { background:var(--green-dim); color:var(--green); border-left-color:var(--green); }
+.a-nav-item i { font-size:1rem; }
+.a-nav-sep { height:1px; background:var(--border); margin:0.75rem 1.25rem; }
+.a-sidebar-bottom { margin-top:auto; padding:1rem 1.25rem; border-top:1px solid var(--border); }
+.a-logout-btn { display:flex; align-items:center; gap:0.5rem; color:var(--ink-muted); font-size:0.85rem; cursor:pointer; background:none; border:none; font-family:var(--font); }
+.a-logout-btn:hover { color:var(--red); }
+
+/* Main content */
+.admin-main { margin-left:220px; flex:1; padding:2rem; min-height:100vh; }
+
+/* Topbar */
+.admin-topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; }
+.admin-topbar h1 { font-size:1.4rem; font-weight:700; color:var(--ink); }
+.topbar-right { display:flex; align-items:center; gap:1rem; }
+.refresh-btn { display:flex; align-items:center; gap:0.4rem; padding:0.5rem 1rem; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--ink-soft); font-size:0.85rem; cursor:pointer; font-family:var(--font); transition:all 0.15s; }
+.refresh-btn:hover { border-color:var(--green); color:var(--green); }
+.live-dot { width:8px; height:8px; background:var(--green); border-radius:50%; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+.live-label { font-size:0.78rem; color:var(--green); }
+
+/* Panels */
+.admin-panel { display:none; }
+.admin-panel.active { display:block; }
+
+/* Stats grid */
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
+.stat-box { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.25rem; }
+.stat-box .s-label { font-size:0.78rem; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.5rem; }
+.stat-box .s-val { font-size:2rem; font-weight:800; color:var(--ink); }
+.stat-box .s-sub { font-size:0.78rem; color:var(--ink-muted); margin-top:0.25rem; }
+.stat-box.green .s-val { color:var(--green); }
+.stat-box.amber .s-val { color:var(--amber); }
+.stat-box.blue  .s-val { color:var(--blue); }
+.stat-box.red   .s-val { color:var(--red); }
+
+/* Tables */
+.a-table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin-bottom:1.5rem; }
+.a-table-header { display:flex; align-items:center; justify-content:space-between; padding:1rem 1.25rem; border-bottom:1px solid var(--border); }
+.a-table-header h3 { font-size:0.95rem; font-weight:600; color:var(--ink); }
+.a-table-header .count { font-size:0.78rem; color:var(--ink-muted); background:var(--surface2); padding:0.2rem 0.6rem; border-radius:99px; }
+table { width:100%; border-collapse:collapse; }
+th { font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted); padding:0.75rem 1.25rem; text-align:left; background:var(--surface2); border-bottom:1px solid var(--border); font-weight:600; }
+td { font-size:0.85rem; color:var(--ink-soft); padding:0.9rem 1.25rem; border-bottom:1px solid var(--border); }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:rgba(255,255,255,0.02); }
+.td-name { color:var(--ink); font-weight:500; }
+.badge { font-size:0.72rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:99px; text-transform:uppercase; letter-spacing:0.03em; }
+.badge-free    { background:#2c2a27; color:var(--ink-muted); }
+.badge-pro     { background:#1a3d24; color:var(--green); }
+.badge-max     { background:#2a1f0d; color:var(--amber); }
+.badge-pending { background:#2c2219; color:var(--amber); }
+.badge-paid    { background:#1a3d24; color:var(--green); }
+.badge-success { background:#1a3d24; color:var(--green); }
+.badge-failed  { background:#2e1a1a; color:var(--red); }
+.badge-approved { background:#1a2a3d; color:var(--blue); }
+.action-btn { font-size:0.78rem; padding:0.3rem 0.7rem; border-radius:6px; border:1px solid var(--border); cursor:pointer; font-family:var(--font); background:var(--surface2); color:var(--ink-soft); margin-right:0.3rem; transition:all 0.15s; }
+.action-btn:hover { border-color:var(--green); color:var(--green); }
+.action-btn.danger:hover { border-color:var(--red); color:var(--red); }
+.empty-state { text-align:center; padding:3rem 1rem; color:var(--ink-muted); }
+.empty-state i { font-size:2rem; display:block; margin-bottom:0.5rem; }
+
+/* Search / filter bar */
+.filter-bar { display:flex; gap:0.75rem; margin-bottom:1.25rem; flex-wrap:wrap; }
+.filter-bar input { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.6rem 1rem; color:var(--ink); font-size:0.85rem; font-family:var(--font); outline:none; min-width:220px; }
+.filter-bar input:focus { border-color:var(--green); }
+.filter-bar select { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.6rem 1rem; color:var(--ink-soft); font-size:0.85rem; font-family:var(--font); outline:none; }
+
+/* Activity feed */
+.activity-feed { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:0; overflow:hidden; }
+.activity-item { display:flex; align-items:flex-start; gap:1rem; padding:1rem 1.25rem; border-bottom:1px solid var(--border); }
+.activity-item:last-child { border-bottom:none; }
+.a-icon { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.85rem; flex-shrink:0; }
+.a-icon.signup  { background:#1a3d24; color:var(--green); }
+.a-icon.payment { background:#2a1f0d; color:var(--amber); }
+.a-icon.exam    { background:#1a2a3d; color:var(--blue); }
+.a-icon.withdraw { background:#2e1a1a; color:var(--red); }
+.a-text { font-size:0.85rem; color:var(--ink-soft); line-height:1.5; }
+.a-text strong { color:var(--ink); }
+.a-time { font-size:0.75rem; color:var(--ink-muted); margin-top:0.2rem; }
+
+@media(max-width:900px){
+  .admin-sidebar { width:60px; }
+  .admin-sidebar .admin-logo, .a-nav-item span, .a-sidebar-bottom span { display:none; }
+  .admin-main { margin-left:60px; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:600px){
+  .admin-main { padding:1rem; }
+  .stats-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH GATE -->
+<div id="authGate">
+  <div class="auth-box">
+    <div class="auth-logo">exam<span>ify</span></div>
+    <p class="auth-sub">Admin Dashboard — Authorised Access Only</p>
+    <input type="password" id="adminPass" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')adminLogin()">
+    <button onclick="adminLogin()"><i class="ti ti-lock-open"></i> Access Dashboard</button>
+    <p class="auth-err" id="authErr">Incorrect password. Try again.</p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="adminApp">
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="admin-logo">exam<span>ify</span><small>Admin Panel</small></div>
+      <nav>
+        <div class="a-nav-item active" onclick="showPanel('overview')"><i class="ti ti-layout-dashboard"></i><span>Overview</span></div>
+        <div class="a-nav-item" onclick="showPanel('users')"><i class="ti ti-users"></i><span>Users</span></div>
+        <div class="a-nav-item" onclick="showPanel('results')"><i class="ti ti-clipboard-check"></i><span>Exam Results</span></div>
+        <div class="a-nav-item" onclick="showPanel('payments')"><i class="ti ti-credit-card"></i><span>Payments</span></div>
+        <div class="a-nav-item" onclick="showPanel('withdrawals')"><i class="ti ti-cash"></i><span>Withdrawals</span></div>
+        <div class="a-nav-item" onclick="showPanel('referrals')"><i class="ti ti-users-plus"></i><span>Referrals</span></div>
+        <div class="a-nav-item" onclick="showPanel('activity')"><i class="ti ti-activity"></i><span>Activity Feed</span></div>
+        <div class="a-nav-sep"></div>
+        <div class="a-nav-item" onclick="showPanel('settings')"><i class="ti ti-settings"></i><span>Settings</span></div>
+      </nav>
+      <div class="a-sidebar-bottom">
+        <button class="a-logout-btn" onclick="adminLogout()"><i class="ti ti-logout"></i><span> Sign Out</span></button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <h1 id="panelTitle">Overview</h1>
+        <div class="topbar-right">
+          <div class="live-dot"></div><span class="live-label">Live</span>
+          <button class="refresh-btn" onclick="loadAllData()"><i class="ti ti-refresh"></i> Refresh</button>
+        </div>
+      </div>
+
+      <!-- OVERVIEW -->
+      <div class="admin-panel active" id="panel-overview">
+        <div class="stats-grid">
+          <div class="stat-box green"><div class="s-label">Total Users</div><div class="s-val" id="statUsers">—</div><div class="s-sub">All registered accounts</div></div>
+          <div class="stat-box amber"><div class="s-label">Premium Users</div><div class="s-val" id="statPremium">—</div><div class="s-sub">Pro + Max plans</div></div>
+          <div class="stat-box blue"><div class="s-label">Exams Taken</div><div class="s-val" id="statExams">—</div><div class="s-sub">Total submissions</div></div>
+          <div class="stat-box red"><div class="s-label">Pending Withdrawals</div><div class="s-val" id="statWithdrawals">—</div><div class="s-sub">Awaiting approval</div></div>
+        </div>
+        <div class="a-table-wrap">
+          <div class="a-table-header"><h3>Recent Signups</h3><span class="count" id="recentSignupCount">0</span></div>
+          <table><thead><tr><th>Username</th><th>Email</th><th>Plan</th><th>Joined</th></tr></thead>
+          <tbody id="recentSignupsBody"></tbody></table>
+        </div>
+        <div class="a-table-wrap">
+          <div class="a-table-header"><h3>Recent Payments</h3><span class="count" id="recentPayCount">0</span></div>
+          <table><thead><tr><th>User</th><th>Amount</th><th>Type</th><th>Ref</th><th>Date</th></tr></thead>
+          <tbody id="recentPayBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="admin-panel" id="panel-users">
+        <div class="filter-bar">
+          <input type="text" id="userSearch" placeholder="Search by name or email…" oninput="renderUsers()">
+          <select id="planFilter" onchange="renderUsers()">
+            <option value="">All Plans</option>
+            <option value="free">Free</option>
+            <option value="pro">Pro</option>
+            <option value="max">Max</option>
+          </select>
+        </div>
+        <div class="a-table-wrap">
+          <div class="a-table-header"><h3>All Users</h3><span class="count" id="userCount">0</span></div>
+          <table><thead><tr><th>Username</th><th>Email</th><th>Plan</th><th>Wallet</th><th>Referral Code</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody id="usersBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="admin-panel" id="panel-results">
+        <div class="filter-bar">
+          <input type="text" id="resultSearch" placeholder="Search by subject or user…" oninput="renderResults()">
+        </div>
+        <div class="a-table-wrap">
+          <div class="a-table-header"><h3>All Exam Results</h3><span class="count" id="resultCount">0</span></div>
+          <table><thead><tr><th>User</th><th>Subject</th><th>Score</th><th>%</th><th>Grade</th><th>Date</th></tr></thead>
+          <tbody id="resultsBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div class="admin-panel" id="panel-payments">
+        <div class="a-table-wrap">
+          <div class="a-table-header"><h3>All Payments</h3><span class="count" id="payCount">0</span></div>
+          <table><thead><tr><th>User</th><th>Amount</th><th>Type</th><th>Plan</th><th>Reference</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="paymentsBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- WITHDRAWALS -->
+      <div class="admin-panel" id="panel-withdrawals">
+        <div class="a-table-wrap">
+          <div class="a-table-header"><h3>Withdrawal Requests</h3><span class="count" id="withdrawCount">0</span></div>
+          <table><thead><tr><th>User</th><th>Amount (₦)</th><th>Bank</th><th>Acct No.</th><th>Acct Name</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="withdrawalsBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- REFERRALS -->
+      <div class="admin-panel" id="panel-referrals">
+        <div class="a-table-wrap">
+          <div class="a-table-header"><h3>Referral Records</h3><span class="count" id="refCount">0</span></div>
+          <table><thead><tr><th>Referrer ID</th><th>New User</th><th>Earned</th><th>Date</th></tr></thead>
+          <tbody id="referralsBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ACTIVITY FEED -->
+      <div class="admin-panel" id="panel-activity">
+        <div class="a-table-header" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0;padding:1rem 1.25rem;margin-bottom:0;">
+          <h3>Live Activity Feed</h3><span class="count" id="actCount">0</span>
+        </div>
+        <div class="activity-feed" id="activityFeed" style="border-top:none;border-radius:0 0 var(--radius) var(--radius);"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="admin-panel" id="panel-settings">
+        <div class="a-table-wrap" style="padding:1.5rem;">
+          <h3 style="margin-bottom:1.5rem;color:var(--ink);">Platform Settings</h3>
+          <div style="display:flex;flex-direction:column;gap:1.25rem;">
+            <div>
+              <label style="font-size:0.85rem;color:var(--ink-muted);display:block;margin-bottom:0.4rem;">Admin Password</label>
+              <input type="password" id="newAdminPass" placeholder="New admin password" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.7rem 1rem;color:var(--ink);font-size:0.9rem;width:100%;max-width:320px;font-family:var(--font);outline:none;">
+            </div>
+            <div>
+              <label style="font-size:0.85rem;color:var(--ink-muted);display:block;margin-bottom:0.4rem;">Supabase Connection Status</label>
+              <div id="sbStatus" style="font-size:0.9rem;color:var(--ink-soft);padding:0.7rem 1rem;background:var(--surface2);border-radius:8px;border:1px solid var(--border);max-width:420px;">Checking…</div>
+            </div>
+            <div>
+              <label style="font-size:0.85rem;color:var(--ink-muted);display:block;margin-bottom:0.4rem;">Export All Data</label>
+              <button onclick="exportAllData()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.7rem 1.2rem;color:var(--ink-soft);cursor:pointer;font-size:0.85rem;font-family:var(--font);">
+                <i class="ti ti-download"></i> Export JSON
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+const ADMIN_PASS = localStorage.getItem("ef_admin_pass") || "examify_admin_2025";
+
+// Auth
+function adminLogin() {
+  const v = document.getElementById("adminPass").value;
+  if (v === ADMIN_PASS) {
+    document.getElementById("authGate").style.display = "none";
+    document.getElementById("adminApp").style.display = "block";
+    loadAllData();
+    setInterval(loadAllData, 30000); // auto-refresh every 30s
+  } else {
+    document.getElementById("authErr").style.display = "block";
+  }
+}
+function adminLogout() {
+  document.getElementById("adminApp").style.display = "none";
+  document.getElementById("authGate").style.display = "flex";
+  document.getElementById("adminPass").value = "";
+}
+
+// Navigation
+function showPanel(name) {
+  document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".a-nav-item").forEach(n => n.classList.remove("active"));
+  const panel = document.getElementById("panel-" + name);
+  if (panel) panel.classList.add("active");
+  const items = document.querySelectorAll(".a-nav-item");
+  items.forEach(i => { if (i.getAttribute("onclick")?.includes(name)) i.classList.add("active"); });
+  const titles = { overview:"Overview", users:"Users", results:"Exam Results", payments:"Payments", withdrawals:"Withdrawals", referrals:"Referrals", activity:"Activity Feed", settings:"Settings" };
+  document.getElementById("panelTitle").textContent = titles[name] || name;
+}
+
+// Data loaders
+function getUsers()      { return JSON.parse(localStorage.getItem("ef_users") || "[]"); }
+function getResults()    { return JSON.parse(localStorage.getItem("ef_results") || "[]"); }
+function getPayments()   { return JSON.parse(localStorage.getItem("ef_payments") || "[]"); }
+function getWithdrawals(){ return JSON.parse(localStorage.getItem("ef_withdrawals") || "[]"); }
+function getReferrals()  { return JSON.parse(localStorage.getItem("ef_referrals") || "[]"); }
+
+function loadAllData() {
+  renderOverview();
+  renderUsers();
+  renderResults();
+  renderPayments();
+  renderWithdrawals();
+  renderReferrals();
+  renderActivity();
+  checkSupabase();
+}
+
+function renderOverview() {
+  const users = getUsers();
+  const results = getResults();
+  const withdrawals = getWithdrawals();
+  const premium = users.filter(u => u.plan !== "free");
+  const pending = withdrawals.filter(w => w.status === "pending");
+
+  document.getElementById("statUsers").textContent = users.length;
+  document.getElementById("statPremium").textContent = premium.length;
+  document.getElementById("statExams").textContent = results.length;
+  document.getElementById("statWithdrawals").textContent = pending.length;
+
+  // Recent signups (last 5)
+  const recent = [...users].reverse().slice(0, 5);
+  document.getElementById("recentSignupCount").textContent = recent.length;
+  document.getElementById("recentSignupsBody").innerHTML = recent.length
+    ? recent.map(u => `<tr>
+        <td class="td-name">${esc(u.username)}</td>
+        <td>${esc(u.email)}</td>
+        <td><span class="badge badge-${u.plan || 'free'}">${u.plan || 'free'}</span></td>
+        <td>${u.joinDate || "—"}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="4" class="empty-state"><i class="ti ti-users"></i>No users yet</td></tr>`;
+
+  // Recent payments (last 5)
+  const pays = getPayments().slice(-5).reverse();
+  document.getElementById("recentPayCount").textContent = pays.length;
+  document.getElementById("recentPayBody").innerHTML = pays.length
+    ? pays.map(p => `<tr>
+        <td class="td-name">${esc(p.username || p.userId || "—")}</td>
+        <td>₦${(p.amount||0).toLocaleString()}</td>
+        <td>${esc(p.type || "—")}</td>
+        <td style="font-size:0.78rem;color:var(--ink-muted)">${esc(p.reference || "—")}</td>
+        <td>${esc(p.date || p.created_at || "—")}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="5" class="empty-state"><i class="ti ti-credit-card"></i>No payments yet</td></tr>`;
+}
+
+function renderUsers() {
+  const search = document.getElementById("userSearch")?.value.toLowerCase() || "";
+  const planF  = document.getElementById("planFilter")?.value || "";
+  let users = getUsers().filter(u =>
+    (!search || u.username?.toLowerCase().includes(search) || u.email?.toLowerCase().includes(search)) &&
+    (!planF || u.plan === planF)
+  );
+  document.getElementById("userCount").textContent = users.length;
+  document.getElementById("usersBody").innerHTML = users.length
+    ? users.map(u => `<tr>
+        <td class="td-name">${esc(u.username)}</td>
+        <td>${esc(u.email)}</td>
+        <td><span class="badge badge-${u.plan||'free'}">${u.plan||'free'}</span></td>
+        <td>₦${((u.wallet||0)*1500).toFixed(0)}</td>
+        <td style="font-family:monospace;font-size:0.82rem">${esc(u.referralCode||"—")}</td>
+        <td>${esc(u.joinDate||"—")}</td>
+        <td>
+          <button class="action-btn" onclick="upgradePlan('${u.id}','pro')">→ Pro</button>
+          <button class="action-btn" onclick="upgradePlan('${u.id}','free')">Free</button>
+        </td>
+      </tr>`).join("")
+    : `<tr><td colspan="7" class="empty-state"><i class="ti ti-users"></i>No users found</td></tr>`;
+}
+
+function renderResults() {
+  const search = document.getElementById("resultSearch")?.value.toLowerCase() || "";
+  let results = getResults().filter(r =>
+    !search || r.subjectName?.toLowerCase().includes(search) || r.userId?.toLowerCase().includes(search)
+  );
+  document.getElementById("resultCount").textContent = results.length;
+  const users = getUsers();
+  document.getElementById("resultsBody").innerHTML = results.length
+    ? [...results].reverse().map(r => {
+        const u = users.find(x => x.id === r.userId);
+        const gc = { A:"var(--green)", B:"var(--blue)", C:"var(--amber)", D:"#fb923c", F:"var(--red)" }[r.grade] || "var(--ink-soft)";
+        return `<tr>
+          <td class="td-name">${esc(u?.username || r.userId || "—")}</td>
+          <td>${esc(r.subjectName||r.subject||"—")}</td>
+          <td>${r.score}/${r.total}</td>
+          <td>${r.percent}%</td>
+          <td style="color:${gc};font-weight:700">${r.grade}</td>
+          <td>${esc(r.date||"—")}</td>
+        </tr>`;
+      }).join("")
+    : `<tr><td colspan="6" class="empty-state"><i class="ti ti-clipboard-check"></i>No results yet</td></tr>`;
+}
+
+function renderPayments() {
+  const pays = [...getPayments()].reverse();
+  document.getElementById("payCount").textContent = pays.length;
+  document.getElementById("paymentsBody").innerHTML = pays.length
+    ? pays.map(p => `<tr>
+        <td class="td-name">${esc(p.username||p.userId||"—")}</td>
+        <td>₦${(p.amount||0).toLocaleString()}</td>
+        <td>${esc(p.type||"—")}</td>
+        <td><span class="badge badge-${p.plan||'free'}">${p.plan||"—"}</span></td>
+        <td style="font-size:0.78rem;color:var(--ink-muted)">${esc(p.reference||"—")}</td>
+        <td><span class="badge badge-${p.status||'success'}">${p.status||"success"}</span></td>
+        <td>${esc(p.date||"—")}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="7" class="empty-state"><i class="ti ti-credit-card"></i>No payments yet</td></tr>`;
+}
+
+function renderWithdrawals() {
+  const ws = [...getWithdrawals()].reverse();
+  document.getElementById("withdrawCount").textContent = ws.length;
+  document.getElementById("withdrawalsBody").innerHTML = ws.length
+    ? ws.map((w, i) => `<tr>
+        <td class="td-name">${esc(w.username||w.userId||"—")}</td>
+        <td>₦${(w.amount||0).toLocaleString()}</td>
+        <td>${esc(w.bankName||"—")}</td>
+        <td style="font-family:monospace">${esc(w.acctNum||"—")}</td>
+        <td>${esc(w.acctName||"—")}</td>
+        <td><span class="badge badge-${w.status}">${w.status}</span></td>
+        <td>${esc(w.date||"—")}</td>
+        <td>
+          ${w.status==="pending"
+            ? `<button class="action-btn" onclick="approveWithdraw(${i})">Approve</button>
+               <button class="action-btn danger" onclick="rejectWithdraw(${i})">Reject</button>`
+            : `<span style="color:var(--ink-muted);font-size:0.78rem">${w.status}</span>`}
+        </td>
+      </tr>`).join("")
+    : `<tr><td colspan="8" class="empty-state"><i class="ti ti-cash"></i>No withdrawals yet</td></tr>`;
+}
+
+function renderReferrals() {
+  const refs = [...getReferrals()].reverse();
+  document.getElementById("refCount").textContent = refs.length;
+  document.getElementById("referralsBody").innerHTML = refs.length
+    ? refs.map(r => `<tr>
+        <td style="font-family:monospace;font-size:0.82rem">${esc(r.referrerId||"—")}</td>
+        <td class="td-name">${esc(r.referredName||r.referredId||"—")}</td>
+        <td style="color:var(--green)">₦${((r.earned||0)*1500).toFixed(0)}</td>
+        <td>${esc(r.date||"—")}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="4" class="empty-state"><i class="ti ti-users-plus"></i>No referrals yet</td></tr>`;
+}
+
+function renderActivity() {
+  // Merge all events into a single sorted feed
+  const events = [];
+  getUsers().forEach(u => events.push({ type:"signup", text:`<strong>${esc(u.username)}</strong> created an account`, time: u.joinDate||"", ts: u.id }));
+  getResults().forEach(r => {
+    const users = getUsers(); const u = users.find(x=>x.id===r.userId);
+    events.push({ type:"exam", text:`<strong>${esc(u?.username||r.userId)}</strong> completed <strong>${esc(r.subjectName)}</strong> — ${r.percent}% (${r.grade})`, time:r.date||"", ts:r.id });
+  });
+  getPayments().forEach(p => events.push({ type:"payment", text:`<strong>${esc(p.username||p.userId)}</strong> paid ₦${(p.amount||0).toLocaleString()} for ${p.plan||p.type||"plan"}`, time:p.date||"", ts:p.id }));
+  getWithdrawals().forEach(w => events.push({ type:"withdraw", text:`<strong>${esc(w.username||w.userId)}</strong> requested ₦${(w.amount||0).toLocaleString()} withdrawal to ${esc(w.bankName)}`, time:w.date||"", ts:w.id }));
+
+  const sorted = events.reverse().slice(0, 50);
+  document.getElementById("actCount").textContent = sorted.length;
+  const iconMap = { signup:"ti-user-plus signup", payment:"ti-credit-card payment", exam:"ti-edit exam", withdraw:"ti-cash withdraw" };
+  document.getElementById("activityFeed").innerHTML = sorted.length
+    ? sorted.map(e => `<div class="activity-item">
+        <div class="a-icon ${iconMap[e.type]||'signup'}"><i class="ti ${iconMap[e.type]?.split(' ')[0]||'ti-circle'}"></i></div>
+        <div><div class="a-text">${e.text}</div><div class="a-time">${esc(e.time)}</div></div>
+      </div>`).join("")
+    : `<div class="empty-state"><i class="ti ti-activity"></i><p>No activity yet</p></div>`;
+}
+
+// Admin actions
+function upgradePlan(userId, plan) {
+  const users = JSON.parse(localStorage.getItem("ef_users") || "[]");
+  const i = users.findIndex(u => u.id === userId);
+  if (i >= 0) { users[i].plan = plan; localStorage.setItem("ef_users", JSON.stringify(users)); }
+  renderUsers(); renderOverview();
+}
+
+function approveWithdraw(index) {
+  const ws = JSON.parse(localStorage.getItem("ef_withdrawals") || "[]");
+  const actual = [...ws].reverse();
+  const realIdx = ws.length - 1 - index;
+  if (ws[realIdx]) { ws[realIdx].status = "paid"; localStorage.setItem("ef_withdrawals", JSON.stringify(ws)); }
+  renderWithdrawals();
+}
+
+function rejectWithdraw(index) {
+  const ws = JSON.parse(localStorage.getItem("ef_withdrawals") || "[]");
+  const realIdx = ws.length - 1 - index;
+  if (ws[realIdx]) { ws[realIdx].status = "rejected"; localStorage.setItem("ef_withdrawals", JSON.stringify(ws)); }
+  renderWithdrawals();
+}
+
+function exportAllData() {
+  const data = {
+    users: JSON.parse(localStorage.getItem("ef_users")||"[]"),
+    results: JSON.parse(localStorage.getItem("ef_results")||"[]"),
+    payments: JSON.parse(localStorage.getItem("ef_payments")||"[]"),
+    withdrawals: JSON.parse(localStorage.getItem("ef_withdrawals")||"[]"),
+    referrals: JSON.parse(localStorage.getItem("ef_referrals")||"[]"),
+    exportDate: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `examify-export-${new Date().toLocaleDateString("en-NG").replace(/\//g,"-")}.json`;
+  a.click();
+}
+
+function checkSupabase() {
+  const el = document.getElementById("sbStatus");
+  if (!el) return;
+  const url = localStorage.getItem("ef_sb_url") || "";
+  el.textContent = url && !url.includes("YOUR_PROJECT")
+    ? "✅ Connected to Supabase — cross-device sync active"
+    : "⚠️ Not connected — using localStorage only. Add your Supabase credentials in script.js to enable cross-device sync.";
+}
+
+function esc(s) { return String(s||"").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+</script>
+</body>
+</html>
