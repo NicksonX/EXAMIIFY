@@ -514,19 +514,99 @@ function upgradePlan(userId, plan) {
   renderUsers(); renderOverview();
 }
 
-function approveWithdraw(index) {
+const PAYOUT_URL = "https://vowdpkmdqgqwmguuzdgy.supabase.co/functions/v1/process-withdrawal";
+const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZvd2Rwa21kcWdxd21ndXV6ZGd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NTEyNjcsImV4cCI6MjA5NjMyNzI2N30.cu0Njwa2PgBnQ2syESMyVPQ2oW2VFJz4aE7kmmlYBR4";
+
+async function approveWithdraw(index) {
   const ws = JSON.parse(localStorage.getItem("ef_withdrawals") || "[]");
-  const actual = [...ws].reverse();
   const realIdx = ws.length - 1 - index;
-  if (ws[realIdx]) { ws[realIdx].status = "paid"; localStorage.setItem("ef_withdrawals", JSON.stringify(ws)); }
+  const entry = ws[realIdx];
+  if (!entry) return;
+
+  // Update button to show loading
+  const btn = event.target;
+  if (btn) { btn.disabled = true; btn.textContent = "Processing…"; }
+
+  try {
+    // Call Flutterwave payout via Edge Function
+    const res = await fetch(PAYOUT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type":  "application/json",
+        "Authorization": "Bearer " + SUPABASE_ANON,
+      },
+      body: JSON.stringify({
+        withdrawalId: entry.id,
+        userId:       entry.userId,
+        amount:       entry.amount,
+        bankName:     entry.bankName,
+        acctNum:      entry.acctNum,
+        acctName:     entry.acctName,
+      }),
+    });
+
+    const result = await res.json();
+
+    if (result.success) {
+      // Mark as paid/processing
+      ws[realIdx].status = result.status === "paid" ? "paid" : "processing";
+      ws[realIdx].flwRef = result.reference || "";
+      localStorage.setItem("ef_withdrawals", JSON.stringify(ws));
+      showAdminToast("✅ Payout initiated — " + (result.message || "Transfer sent"), "success");
+    } else {
+      // Failed — refund to user wallet
+      ws[realIdx].status = "failed";
+      localStorage.setItem("ef_withdrawals", JSON.stringify(ws));
+
+      // Refund wallet in localStorage
+      const users = JSON.parse(localStorage.getItem("ef_users") || "[]");
+      const ui = users.findIndex(u => u.id === entry.userId);
+      if (ui >= 0) {
+        users[ui].wallet = (users[ui].wallet || 0) + entry.amount;
+        localStorage.setItem("ef_users", JSON.stringify(users));
+      }
+      showAdminToast("❌ Payout failed: " + (result.error || "Unknown") + " — wallet refunded", "error");
+    }
+  } catch(e) {
+    showAdminToast("⚠️ Could not reach payout service. Check internet.", "error");
+    if (btn) { btn.disabled = false; btn.textContent = "Approve"; }
+  }
+
   renderWithdrawals();
+  renderOverview();
 }
 
 function rejectWithdraw(index) {
+  if (!confirm("Reject this withdrawal and refund the user's wallet?")) return;
   const ws = JSON.parse(localStorage.getItem("ef_withdrawals") || "[]");
   const realIdx = ws.length - 1 - index;
-  if (ws[realIdx]) { ws[realIdx].status = "rejected"; localStorage.setItem("ef_withdrawals", JSON.stringify(ws)); }
+  if (!ws[realIdx]) return;
+
+  ws[realIdx].status = "rejected";
+  localStorage.setItem("ef_withdrawals", JSON.stringify(ws));
+
+  // Refund wallet
+  const users = JSON.parse(localStorage.getItem("ef_users") || "[]");
+  const ui = users.findIndex(u => u.id === ws[realIdx].userId);
+  if (ui >= 0) {
+    users[ui].wallet = (users[ui].wallet || 0) + ws[realIdx].amount;
+    localStorage.setItem("ef_users", JSON.stringify(users));
+  }
+
+  showAdminToast("Withdrawal rejected — ₦" + (ws[realIdx].amount||0).toLocaleString() + " refunded to wallet", "success");
   renderWithdrawals();
+  renderOverview();
+}
+
+function showAdminToast(msg, type) {
+  const existing = document.getElementById("adminToast");
+  if (existing) existing.remove();
+  const t = document.createElement("div");
+  t.id = "adminToast";
+  t.style.cssText = `position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;padding:0.85rem 1.25rem;border-radius:10px;font-size:0.9rem;font-weight:500;max-width:360px;box-shadow:0 4px 20px rgba(0,0,0,0.3);background:${type==="success"?"#1a3d24":"#2e1a1a"};color:${type==="success"?"#4ade80":"#f87171"};border:1px solid ${type==="success"?"#34d36b":"#ef4444"}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 5000);
 }
 
 function exportAllData() {

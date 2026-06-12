@@ -118,8 +118,7 @@ const USE_SUPABASE = SUPABASE_URL.includes("supabase.co") && !SUPABASE_URL.inclu
 
 // ================================================
 // HYBRID STORAGE — Supabase when connected, localStorage fallback
-//
-
+// ================================================
 const getUsers       = () => JSON.parse(localStorage.getItem("ef_users")      || "[]");
 const getResults     = () => JSON.parse(localStorage.getItem("ef_results")    || "[]");
 const getWalletTxs   = () => JSON.parse(localStorage.getItem("ef_wallet_txs") || "[]");
@@ -221,8 +220,9 @@ async function findUserByCredentials(userInput, pass) {
   ) || null;
 }
 
+// ================================================
 // DOM REFS
-
+// ================================================
 const landingPage   = document.getElementById("landingPage");
 const loginPage     = document.getElementById("loginPage");
 const signupPage    = document.getElementById("signupPage");
@@ -231,8 +231,9 @@ const examScreen    = document.getElementById("examScreen");
 const resultPage    = document.getElementById("resultPage");
 const loadingScreen = document.getElementById("loadingScreen");
 
-
+// ================================================
 // SCREEN MANAGEMENT — bulletproof
+// ================================================
 
 const PAGE_DISPLAY = {
   landingPage:   "block",
@@ -313,9 +314,9 @@ window.addEventListener("popstate", function(e) {
   }
 });
 
-
+// ================================================
 // APP INIT
-
+// ================================================
 (function() {
   var ls = document.getElementById("loadingScreen");
   if (ls) { ls.style.display = "flex"; ls.style.pointerEvents = "all"; }
@@ -370,8 +371,9 @@ function initNavScrollEffect() {
   window.addEventListener("scroll", () => nav.classList.toggle("scrolled", window.scrollY > 20));
 }
 
+// ================================================
 // LANDING BUTTONS
-
+// ================================================
 ["navLogin","drawerLogin"].forEach(id => {
   const el = document.getElementById(id);
   if (el) el.onclick = () => { closeDrawer(); showScreen("loginPage"); };
@@ -394,9 +396,9 @@ function openDrawer() { mobileDrawer?.classList.add("open"); drawerOverlay?.clas
 function closeDrawer() { mobileDrawer?.classList.remove("open"); drawerOverlay?.classList.remove("show"); document.body.style.overflow = ""; }
 window.closeDrawer = closeDrawer;
 
-
+// ================================================
 // AUTH — OTP EMAIL VERIFICATION + GOOGLE LOGIN
-
+// ================================================
 
 // ---- Session persistence: reload stays on same page ----
 function saveSession(screenName) {
@@ -621,16 +623,21 @@ function startResendTimer() {
   }, 1000);
 }
 
-
+// ================================================
 // GOOGLE LOGIN — Supabase OAuth
+// ================================================
+
+// YOUR HOSTED DOMAIN — update this when you deploy
+const SITE_URL = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+  ? "http://localhost:" + (window.location.port || "5500")
+  : window.location.origin;
 
 async function handleGoogleAuth() {
   if (!USE_SUPABASE) {
-    showToast("Supabase not connected. Add your credentials to script.js first.", "warn");
+    showToast("Supabase not connected.", "warn");
     return;
   }
 
-  // Show loading on both buttons
   ["loginGoogleBtn","signupGoogleBtn"].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
@@ -639,14 +646,13 @@ async function handleGoogleAuth() {
     }
   });
 
-  // Clean redirect URL (no hash, no query params)
-  const redirectTo = window.location.origin + window.location.pathname;
-  const oauthUrl = SUPABASE_URL + "/auth/v1/authorize" +
-    "?provider=google" +
-    "&redirect_to=" + encodeURIComponent(redirectTo) +
-    "&scopes=email%20profile";
+  // redirect_to MUST exactly match what's in Google Console AND Supabase
+  const redirectTo = SITE_URL;
+  const oauthUrl = SUPABASE_URL + "/auth/v1/authorize"
+    + "?provider=google"
+    + "&redirect_to=" + encodeURIComponent(redirectTo);
 
-  setTimeout(() => { window.location.href = oauthUrl; }, 350);
+  setTimeout(() => { window.location.href = oauthUrl; }, 300);
 }
 
 ["loginGoogleBtn", "signupGoogleBtn"].forEach(id => {
@@ -775,8 +781,9 @@ function logout() {
   history.replaceState({ screen: "landing" }, "", "#landing");
 }
 
+// ================================================
 // USER UI
-
+// ================================================
 function setUserUI() {
   if (!currentUser) return;
   const initials = currentUser.username.slice(0,2).toUpperCase();
@@ -831,9 +838,9 @@ function updateSidebarUpgrade() {
   if (el) el.style.display = currentUser?.plan === "free" ? "block" : "none";
 }
 
-
+// ================================================
 // GREETING
-
+// ================================================
 function updateGreeting() {
   const h = new Date().getHours();
   const gr = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
@@ -846,9 +853,9 @@ function updateGreeting() {
   }
 }
 
-
+// ================================================
 // SIDEBAR NAVIGATION
-
+// ================================================
 document.querySelectorAll(".snav-item").forEach(btn => {
   btn.addEventListener("click", function() {
     const view = this.dataset.view;
@@ -896,9 +903,9 @@ document.addEventListener("click", e => {
   if (menu && chip && !menu.contains(e.target) && !chip.contains(e.target)) menu.classList.add("hidden");
 });
 
-
+// ================================================
 // DASHBOARD
-
+// ================================================
 function updateDashboard() {
   if (!currentUser) return;
   updateGreeting();
@@ -967,8 +974,9 @@ function renderQuickSubjects() {
   ).join("");
 }
 
+// ================================================
 // EXAM GRID
-
+// ================================================
 function renderExamGrid() {
   const grid = document.getElementById("examGrid");
   if (!grid) return;
@@ -1001,9 +1009,9 @@ function renderExamGrid() {
   });
 }
 
-
+// ================================================
 // START EXAM
-
+// ================================================
 window.startExam = function(subjectKey) {
   const data = EXAM_DATA[subjectKey];
   if (!data || !data.length) return showToast("Exam not available yet", "warn");
@@ -1035,9 +1043,9 @@ window.startExam = function(subjectKey) {
   });
 };
 
-
+// ================================================
 // EXAM ENGINE
-
+// ================================================
 function renderQuestion() {
   const q = questions[currentQuestionIndex];
   if (!q) return;
@@ -1199,9 +1207,9 @@ function calculateResult() {
   }
 }
 
-
+// ================================================
 // PDF RESULT DOWNLOAD — real printable PDF
-
+// ================================================
 window.downloadResultPDF = function() {
   if (!lastResultEntry) return;
   if (currentUser?.plan === "free") {
@@ -1270,9 +1278,9 @@ window.downloadResultPDF = function() {
   showToast("Result PDF opened — use Print → Save as PDF", "success");
 };
 
-
+// ================================================
 // ALL RESULTS VIEW
-
+// ================================================
 function renderAllResults() {
   const el = document.getElementById("allResultsList");
   if (!el) return;
@@ -1289,8 +1297,9 @@ function renderAllResults() {
   }).join("");
 }
 
+// ================================================
 // COURSES / STUDY MATERIALS
-
+// ================================================
 function renderCourses() {
   const grid = document.getElementById("coursesGrid");
   if (!grid) return;
@@ -1376,9 +1385,9 @@ function getCourseContent(key) {
   return content;
 }
 
-
+// ================================================
 // FLASHCARDS
-
+// ================================================
 function renderFlashcardPicker() {
   const picker = document.getElementById("flashcardPicker");
   if (!picker) return;
@@ -1420,9 +1429,9 @@ window.nextFlash = function() { if (flashIndex < flashcards.length - 1) { flashI
 window.prevFlash = function() { if (flashIndex > 0) { flashIndex--; showFlashcard(); } };
 window.closeFcArea = function() { document.getElementById("flashcardArea").style.display = "none"; document.getElementById("flashcardPicker").style.display = "grid"; };
 
-
+// ================================================
 // LEADERBOARD — real-time, all users
-
+// ================================================
 async function renderLeaderboard() {
   // If Supabase is connected, fetch all users + results from the real database
   if (USE_SUPABASE) {
@@ -1538,8 +1547,9 @@ async function renderLeaderboard() {
   });
 
 
+// ================================================
 // REFERRAL
-
+// ================================================
 function updateReferralUI() {
   if (!currentUser) return;
   const linkInput = document.getElementById("refLinkInput");
@@ -1567,8 +1577,9 @@ window.copyRefLink = function() {
   navigator.clipboard.writeText(input.value).then(() => showToast("Link copied! 🔗", "success")).catch(() => { input.select(); document.execCommand("copy"); showToast("Link copied!", "success"); });
 };
 
+// ================================================
 // WALLET
-
+// ================================================
 function updateWalletBalance() {
   if (!currentUser) return;
   // Always read fresh from localStorage
@@ -1724,9 +1735,9 @@ window.processWithdraw = function() {
   const sel2 = document.getElementById("withdrawBankName"); if (sel2) sel2.value = "";
 };
 
-
+// ================================================
 // SETTINGS
-
+// ================================================
 window.saveSettings = function() {
   const name  = document.getElementById("settingsName")?.value.trim();
   const email = document.getElementById("settingsEmail")?.value.trim();
@@ -1774,9 +1785,9 @@ window.handleAvatarUpload = function(e) {
   reader.readAsDataURL(file);
 };
 
-
+// ================================================
 // UPGRADE / PAYMENT
-
+// ================================================
 window.openUpgradeModal = function() { openModal("upgradeModal"); };
 
 window.selectPlan = function(plan) {
@@ -1836,9 +1847,9 @@ function payWithPaystack(amountKobo, email, onSuccess) {
   handler.openIframe();
 }
 
-
+// ================================================
 // STUDY TIMER
-
+// ================================================
 function fmtTime(s) {
   const h = Math.floor(s / 3600).toString().padStart(2, "0");
   const m = Math.floor((s % 3600) / 60).toString().padStart(2, "0");
@@ -1883,9 +1894,9 @@ window.setStudyTimer = function(mins) {
   showToast(`Study timer set for ${mins} minutes ⏱️`);
 };
 
-
+// ================================================
 // MODAL HELPERS
-
+// ================================================
 window.openModal = function(id) {
   const el = document.getElementById(id);
   if (el) { el.classList.remove("hidden"); el.style.display = "flex"; }
@@ -1902,9 +1913,9 @@ document.querySelectorAll(".modal-overlay").forEach(overlay => {
   });
 });
 
-
+// ================================================
 // TOAST
-
+// ================================================
 let toastTimer;
 window.showToast = function(msg, type = "info") {
   const toast = document.getElementById("toast");
@@ -1918,9 +1929,9 @@ window.showToast = function(msg, type = "info") {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
 };
 
-
+// ================================================
 // NOTIFICATIONS SYSTEM
-
+// ================================================
 const getNotifications = () => JSON.parse(localStorage.getItem("ef_notifs_" + (currentUser?.id || "guest")) || "[]");
 const saveNotifications = d => localStorage.setItem("ef_notifs_" + (currentUser?.id || "guest"), JSON.stringify(d));
 
@@ -1998,9 +2009,9 @@ document.addEventListener("click", function(e) {
   }
 });
 
-
+// ================================================
 // ANSWER REVIEW
-
+// ================================================
 window.openAnswerReview = function() {
   if (!lastResultEntry || !lastResultEntry.questions) {
     showToast("No exam data to review", "warn");
@@ -2044,9 +2055,9 @@ window.openAnswerReview = function() {
   openModal("answerReviewModal");
 };
 
-
+// ================================================
 // DARK MODE
-
+// ================================================
 function applyTheme(dark) {
   document.documentElement.classList.toggle("dark", dark);
   const icon = document.getElementById("themeIcon");
@@ -2065,14 +2076,14 @@ window.toggleDarkMode = function() {
   if (saved === "dark") applyTheme(true);
 })();
 
-
+// ================================================
 // ADMIN PANEL (accessed via admin.html or hidden key)
-
+// ================================================
 // Admin is in admin.html — secret page with password
 
-
+// ================================================
 // SUBJECTS DATA
-
+// ================================================
 const SUBJECTS = [
   { key: "math",       name: "Mathematics",         emoji: "📐", color: "#2563eb", category: "science",    qCount: 20, courseDesc: "Algebra, geometry, calculus, statistics and more." },
   { key: "english",    name: "English Language",    emoji: "📝", color: "#7c3aed", category: "language",   qCount: 20, courseDesc: "Grammar, comprehension, oral English and writing skills." },
@@ -2106,9 +2117,9 @@ const SUBJECTS = [
   { key: "basictech",  name: "Basic Technology",    emoji: "🔧", color: "#475569", category: "science",    qCount: 20, courseDesc: "Simple machines, workshop practice, electronics basics." },
 ];
 
-
+// ================================================
 // EXAM DATA (sample questions per subject)
-
+// ================================================
 const EXAM_DATA = {
   math: [
     { q: "What is the value of 2³?", options: ["6","8","9","12"], correct: 1 },
@@ -3210,9 +3221,9 @@ const COURSE_CONTENT = {
 <p>Protagonist (hero), antagonist (villain), chorus, soliloquy (alone on stage), aside (to audience), stage directions, acts and scenes. Tragedy: hero falls due to hamartia (fatal flaw). Comedy: light-hearted, happy ending. Dramatic irony: audience knows more than characters.</p>`,
 };
 
-
+// ================================================
 // ADMIN PANEL DETECTION
-
+// ================================================
 // Admin is at admin.html — detected by URL
 if (window.location.pathname.includes("admin")) {
   document.body.innerHTML = "<p style='text-align:center;padding:3rem;font-family:sans-serif'>Access admin panel at admin.html</p>";
